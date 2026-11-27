@@ -43,6 +43,33 @@ export class AssistantMount {
   static lastHandOff = null;
 
   /**
+   * Remove the runtime's gear glyph from its labels and messages, so the assistant uses
+   * the page's own type and no glyph icons. The runtime itself stays unchanged.
+   *
+   * :param root: The assistant's mount element.
+   */
+  static plainLabels(root) {
+    if (!root || typeof MutationObserver === "undefined") return;
+    const GEAR = /⚙️?\s?/g;
+    const clean = (node) => {
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+        if (text.nodeValue.includes("⚙")) text.nodeValue = text.nodeValue.replace(GEAR, "");
+      }
+    };
+    clean(root);
+    new MutationObserver((records) => {
+      for (const record of records) {
+        if (record.type === "characterData") {
+          if (record.target.nodeValue.includes("⚙")) record.target.nodeValue = record.target.nodeValue.replace(GEAR, "");
+        } else {
+          for (const added of record.addedNodes) clean(added.nodeType === 1 ? added : added.parentNode || root);
+        }
+      }
+    }).observe(root, { childList: true, subtree: true, characterData: true });
+  }
+
+  /**
    * Boot the runtime and report the result in the status line.
    *
    * :return: The runtime engine, or null when boot failed.
@@ -64,16 +91,17 @@ export class AssistantMount {
       engine.onConsent = AssistantMount.consent;
       AssistantMount.installGate(engine);
       Evidence.attach(engine, booted.trace);
+      AssistantMount.plainLabels(document.querySelector("#agent-app"));
       const needsKey = !engine.mockLLM && (!engine.byokKey || engine.byokKey === "demo");
       status.textContent = needsKey
-        ? "The assistant needs your AI provider key. Add it in AI model settings below. The directory and checks above work without one."
+        ? "The assistant needs your AI provider key. Add it in AI model settings below. The board and the checks work without one."
         : "Assistant connected to this page.";
       if (!needsKey) {
         AssistantMount.greet();
       }
       return engine;
     } catch (error) {
-      status.textContent = "The assistant could not load. You can still use the directory and checks directly.";
+      status.textContent = "The assistant could not load. You can still use the board and the checks directly.";
       console.error("Assistant startup failed", error);
       return null;
     }

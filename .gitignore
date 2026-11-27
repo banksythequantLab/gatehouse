@@ -7,3 +7,5 @@ node_modules/
 .serve-logs/
 site/data/directory.local.json
 build/
+PRODUCT.md
+DESIGN.md

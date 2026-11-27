@@ -130,7 +130,8 @@ export class Gatehouse {
       scored.push({ record, score });
     }
     scored.sort((a, b) => b.score - a.score || a.record.url.localeCompare(b.record.url));
-    const max = Math.max(1, Math.min(Number(limit) || SEARCH_LIMIT, 20));
+    // "all" is for the page's own board; the assistant's action keeps the cap of 20.
+    const max = limit === "all" ? scored.length : Math.max(1, Math.min(Number(limit) || SEARCH_LIMIT, 20));
     return {
       query,
       total: scored.length,
