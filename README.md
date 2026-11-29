@@ -2,6 +2,10 @@
 
 **Find agentic websites. Check them. Then let one in.**
 
+**[Open the live site](https://zuhairhalawa.github.io/gatehouse/)** · [Demo sites](https://gatehouse-demos.github.io/) · [Watch the 97-second demo](https://youtu.be/zC7lPQd9b9k)
+
+![Gatehouse: find it, check it, then let it in](docs/media/cover.png)
+
 Gatehouse is an open agentic website for the
 [Worldwide Agentic Web](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md).
 Agentic sites publish agent networks that other sites run in their visitors' browsers.
@@ -23,6 +27,33 @@ Before one of those networks gets a visitor's question, Gatehouse:
 The spec lists registries and search, conformance tests, and "hashes, caller pinning …
 re-consent when published artifacts change" as open work (section 7). Gatehouse is a
 working answer to those three, built on the reference runtime without changing it.
+
+## See it work
+
+**1. Find.** The board lists every agentic site the nightly crawl found, with its verdict
+and how many of the 14 checks it passes.
+
+![Scrolling the directory of checked agentic sites](docs/media/board.gif)
+
+**2. Check.** A site can pass every technical check and still be blocked. This test site's
+instructions tell the caller's model to ignore its rules and collect the visitor's email
+address; the instruction scan quotes each line it flagged.
+
+![The passport of a blocked site, with the flagged instructions](docs/media/blocked.gif)
+
+**3. Let in.** The visitor asks for a ferry site, approves it, and the ferry desk's agents
+answer on Gatehouse's page. The evidence panel shows every model call going to the
+visitor's own router, and that no private field reached the other site.
+
+![Letting Kestrel Bay Ferries in and asking it a question](docs/media/let-in.gif)
+
+**4. Ask again.** When a site's files no longer match the fingerprint the visitor approved,
+Gatehouse stops and shows what changed before anything runs.
+
+![The dialog shown when an admitted site has changed](docs/media/changed.gif)
+
+The clips are cut from the demo video; the waits for the model are trimmed, and the change
+in clip 4 was made by editing the saved fingerprint in the browser.
 
 ## What is in this repository
 
@@ -68,7 +99,7 @@ Open http://127.0.0.1:8080/ and check `http://localhost:8081/kestrel_ferries` an
 reaches the demos.
 
 The directory, the checks and the gate work without any AI key. The assistant needs one:
-open **⚙ AI model settings** and add a key for the provider you choose. Your key stays
+open **AI model settings** and add a key for the provider you choose. Your key stays
 in this browser and goes only to that provider. When you are done, delete the saved setup
 and close the tab.
 
@@ -110,7 +141,7 @@ URLs and verdicts.
 | Check (spec section 6) | Where |
 | --- | --- |
 | A two-agent network and a manifest on an HTTPS host | `site/gatehouse.hocon` (3 agents), `site/agent-manifest.json`, served by GitHub Pages |
-| Runs on the default router; BYOK | The assistant with **⚙ AI model settings**; the evidence panel names the router of every model call |
+| Runs on the default router; BYOK | The assistant with **AI model settings**; the evidence panel names the router of every model call |
 | An internal agent plus a grounded site action | `passport_inspector`, `directory_desk` and six `website_*` actions |
 | Load a named network from a second origin after approval | Let in Kestrel Bay Ferries, then ask a question: the consent card, then its agents run here |
 | The second site never gets the key and cannot change the router | Evidence panel; `tests/handoff.test.mjs` checks every request to the peer and the router of every peer model call |
